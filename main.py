@@ -1,7 +1,6 @@
 """Fly-in entry point: python3 main.py <map_file>."""
 import sys
 from typing import List
-
 from display import Display
 from parser import MapParser, ParseError
 from scheduler import Scheduler, SchedulingError

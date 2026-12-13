@@ -1,7 +1,6 @@
 """Turn-by-turn replay and validation of a schedule."""
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Set, Tuple
-
 from models import Move, Network, ZoneType
 
 
@@ -46,6 +45,7 @@ class Simulation:
 
     def _step(self, turn: int, batch: List[Move],
               pos: Dict[int, Optional[str]]) -> None:
+        """Validate and apply all moves for one turn."""
         net = self.network
         links: Dict[Tuple[str, str], int] = {}
         moved: Set[int] = set()

@@ -1,7 +1,6 @@
 """Parser for the Fly-in map format."""
 import re
 from typing import Dict, List, Optional, Set, Tuple
-
 from models import Connection, Network, Zone, ZoneType
 
 
@@ -59,6 +58,7 @@ class MapParser:
         return Network(nb_drones, zones, conns)
 
     def _parse_drones(self, line: str, lineno: int) -> int:
+        """Parse the drone count from the first map line."""
         match = DRONES_RE.match(line)
         if not match:
             raise ParseError(
@@ -66,6 +66,7 @@ class MapParser:
         return self._positive(match.group(1), "nb_drones", lineno)
 
     def _parse_zone(self, line: str, lineno: int, names: Set[str]) -> Zone:
+        """Parse a zone definition and its metadata."""
         match = ZONE_RE.match(line)
         if not match:
             raise ParseError(f"line {lineno}: invalid zone definition")
@@ -96,6 +97,7 @@ class MapParser:
 
     def _parse_connection(self, line: str, lineno: int,
                           names: Set[str]) -> Connection:
+        """Parse a connection definition and validate its endpoints."""
         match = CONN_RE.match(line)
         if not match:
             raise ParseError(f"line {lineno}: invalid connection definition")
@@ -117,6 +119,7 @@ class MapParser:
 
     def _metadata(self, raw: Optional[str], allowed: Set[str],
                   lineno: int) -> Dict[str, str]:
+        """Parse metadata key-value pairs and reject invalid entries."""
         result: Dict[str, str] = {}
         if raw is None:
             return result
@@ -131,6 +134,7 @@ class MapParser:
         return result
 
     def _positive(self, value: str, key: str, lineno: int) -> int:
+        """Convert a map value to a positive integer."""
         if not value.isdigit() or int(value) <= 0:
             raise ParseError(
                 f"line {lineno}: {key} must be a positive integer")

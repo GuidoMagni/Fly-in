@@ -1,7 +1,6 @@
 """Colored terminal output."""
 import sys
 from typing import Dict, List
-
 from models import Move, Network
 from simulation import Stats
 

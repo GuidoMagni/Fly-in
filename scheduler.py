@@ -2,7 +2,6 @@
 import heapq
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
-
 from models import Connection, Move, Network, Zone, ZoneType
 
 Cost = Tuple[int, int]
@@ -119,6 +118,7 @@ class Scheduler:
 
     def _expand(self, name: str, turn: int, node: Node, res: Reservations,
                 layers: Dict[int, Dict[str, Node]]) -> None:
+        """Add waiting and outgoing moves from one state."""
         zone = self.network.zones[name]
         if res.zone_free(zone, turn + 1):
             wait = 0 if zone.is_start else 1
@@ -139,12 +139,14 @@ class Scheduler:
 
     def _relax(self, layers: Dict[int, Dict[str, Node]], turn: int,
                name: str, node: Node) -> None:
+        """Keep the lowest-cost node for a zone and turn."""
         layer = layers.setdefault(turn, {})
         if name not in layer or node.cost < layer[name].cost:
             layer[name] = node
 
     def _rebuild(self, layers: Dict[int, Dict[str, Node]],
                  turn: int) -> List[Hop]:
+        """Rebuild a scheduled route back from the end zone."""
         hops: List[Hop] = []
         name = self.network.end.name
         node = layers[turn][name]
@@ -158,6 +160,7 @@ class Scheduler:
 
     def _commit(self, drone: int, hops: List[Hop],
                 res: Reservations) -> List[Move]:
+        """Reserve a route and turn it into drone moves."""
         moves: List[Move] = []
         for hop in hops:
             res.hold_zone(hop.dst, hop.t_dst)
