@@ -1,14 +1,15 @@
-PYTHON ?= python3
+.PHONY: run install debug clean lint lint-strict
+
 MAP ?= *.txt
 
 run:
-	$(PYTHON) main.py $(MAP)
+	python3 main.py $(MAP)
 
 install:
-	$(PYTHON) -m pip install flake8 mypy
+	python3 -m pip install flake8 mypy
 
 debug:
-	$(PYTHON) -m pdb main.py $(MAP)
+	python3 -m pdb main.py $(MAP)
 
 clean:
 	rm -rf __pycache__ .mypy_cache .pytest_cache
@@ -20,5 +21,3 @@ lint:
 lint-strict:
 	flake8 .
 	mypy . --strict
-
-.PHONY: install run debug clean lint lint-strict
