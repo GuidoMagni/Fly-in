@@ -13,7 +13,7 @@ ANSI: Dict[str, str] = {
     "lime": "38;5;118", "crimson": "38;5;161",
 }
 
-rainbow = ["31m", "33m", "32m", "36m", "34m", "35m"]
+rainbow: List[str] = ["31m", "33m", "32m", "36m", "34m", "35m"]
 
 
 class Display:
