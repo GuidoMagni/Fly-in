@@ -26,9 +26,9 @@ class Display:
 
     def paint(self, text: str, color: str) -> str:
         """Wrap text in the ANSI code of a color name, if known."""
-        if color == "rainbow":
-            return ("".join(f"\033[{RAINBOW[i % len(
-                RAINBOW)]}{ch}" for i, ch in enumerate(text)) + "\033[0m")
+        if color.lower() == "rainbow" and self.colors:
+            return ("".join(f"\033[{RAINBOW[i % len(RAINBOW)]}{ch}"
+                            for i, ch in enumerate(text)) + "\033[0m")
         code = ANSI.get(color.lower()) if color else None
         if not self.colors or code is None:
             return text

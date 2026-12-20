@@ -14,13 +14,20 @@ zone capacities (`max_drones`) and link capacities (`max_link_capacity`).
 make install
 make run MAP=maps/example.txt     # or: python3 main.py <map_file>
 make lint                         # flake8 + mypy
+make debug
+make clean
 ```
 
-Moves go to stdout (one line per turn); the summary goes to stderr.
+## Resources
+
+- Time-expanded graph / layered search.
+- [Dijkstra's algorithm](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
+- Python docs: `heapq`, `dataclasses`, `typing`; flake8 and mypy docs.
+- AI usage: AI was used to debug and help with understanding concepts necessary for the solution.
 
 ## Algorithm
 
-- `map_parser.py`: validates the format, reports `line N: cause` errors.
+- `parser.py`: validates the format and reports `line N: cause` errors.
 - `scheduler.py`: drones are planned one after the other on a
   time-expanded graph of `(zone, turn)` states. For each drone, a layered
   search finds the earliest arrival at the end zone, given the zone/link
@@ -32,23 +39,33 @@ Moves go to stdout (one line per turn); the summary goes to stderr.
 - `simulation.py`: replays the schedule turn by turn and checks every rule
   (adjacency, blocked zones, zone and link capacities, flights completed).
 - `display.py`: colors each move with the color of its destination zone
-  (ANSI, only on a terminal) and prints turns, moves, average arrival time
+  (ANSI, only on a terminal) and prints turns, drones, moves, average arrival time
   and moves per turn.
 
-Complexity: roughly O(D * H * (Z + E)) for D drones, horizon H (turns)
-and Z zones / E connections. Reservations are stored in dictionaries
-(memory proportional to the occupied `(zone, turn)` and `(link, turn)`).
+Reservations are stored in dictionaries (memory proportional
+to the occupied `(zone, turn)` and `(link, turn)`).
 Paths are computed once per drone and never recomputed.
 
 ## Visual representation
 
+`display.py`:
+
+Moves go to stdout (one line per turn), the summary goes to stderr.
 Colored move tokens make it easy to follow which zones drones enter; the
-stderr summary gives the metrics to compare runs.
+stderr summary gives the metrics to compare runs:
+- turns
+- drones
+- moves
+- average arrival time
+- moves per turn
 
 ## Example
 
-Input: `maps/example.txt`. Output:
-
+Input:
+```
+make run MAP=maps/example.txt
+```
+Output:
 ```
 D1-corridorA D3-hub-roof1
 D1-tunnelB D2-corridorA D3-roof1
@@ -57,9 +74,3 @@ D2-goal D3-goal D4-tunnelB D5-corridorA
 D4-goal D5-tunnelB
 D5-goal
 ```
-
-## Resources
-
-- Time-expanded networks / multi-agent path finding (Cooperative A*).
-- Python docs: `heapq`, `dataclasses`, `typing`; flake8 and mypy docs.
-- AI usage: <describe the tasks and parts where AI was used>.
